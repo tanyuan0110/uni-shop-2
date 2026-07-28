@@ -32,19 +32,21 @@
         {
           "path": "goods_detail/goods_detail",
           "style": {
-            "navigationBarTitleText": ""
+            // "navigationBarTitleText": ""
           }
         },
         {
           "path": "goods_list/goods_list",
           "style": {
-            "navigationBarTitleText": ""
+            "onReachBottomDistance": 150,
+            "enablePullDownRefresh": true,
+            "backgroundColor": "#F8F8F8"
           }
         },
         {
           "path": "search/search",
           "style": {
-            "navigationBarTitleText": ""
+            // "navigationBarTitleText": ""
           }
         }
         
