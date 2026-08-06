@@ -21,7 +21,7 @@
         </view>
       </view>
       <!-- 运费 -->
-      <view class="yf">快递：免运费</view>
+      <view class="yf">快递：免运费 -- {{cart.length}}</view>
     </view>
 
     <!-- 商品详情图片 -->
@@ -34,19 +34,37 @@
       <!-- buttonGroup 右侧按钮的配置项 -->
       <!-- click 左侧按钮的点击事件处理函数 -->
       <!-- buttonClick 右侧按钮的点击事件处理函数 -->
-      <uni-goods-nav 
-        :fill="true" 
-        :options="options" 
-        :buttonGroup="buttonGroup" 
-        @click="onClick"
-        @buttonClick="buttonClick" 
-      />
+      <uni-goods-nav :fill="true" :options="options" :buttonGroup="buttonGroup" @click="onClick"
+        @buttonClick="buttonClick" />
     </view>
   </view>
 </template>
 
 <script>
+  import {
+    mapState,
+    mapMutations,
+    mapGetters
+  } from 'vuex'
+
   export default {
+    computed: {
+      ...mapState('m_cart', ['cart']),
+      ...mapGetters('m_cart', ['total']),
+    },
+
+    watch: {
+      total: {
+        handler(newVal) {
+          const findResult = this.options.find(x => x.text === '购物车')
+          if (findResult) {
+            findResult.info = newVal
+          }
+        },
+        immediate: true
+      }
+    },
+
     data() {
       return {
         goods_info: [], // 商品详情对象
@@ -56,7 +74,7 @@
         }, {
           icon: 'cart',
           text: '购物车',
-          info: 9
+          info: 0
         }],
         buttonGroup: [{
             text: '加入购物车',
@@ -78,6 +96,9 @@
     },
 
     methods: {
+      // 把 m_cart 模块中的 addToCart 方法映射到当前页面使用
+      ...mapMutations('m_cart', ['addToCart']),
+
       async getGoodsDetail(goods_id) {
         const {
           data: res
@@ -91,30 +112,47 @@
         this.goods_info = res.message // 为 data 中的数据赋值
       },
 
+      // 图片预览
       preview(i) {
         uni.previewImage({
           current: i, // 从第几张图片开始预览
           urls: this.goods_info.pics.map(x => x.pics_big)
         })
       },
-      
+
       // 左侧按钮的点击事件处理函数
       onClick(e) {
-        if(e.content.text === '购物车'){
+        if (e.content.text === '购物车') {
           uni.switchTab({
-            url:'/pages/cart/cart'
+            url: '/pages/cart/cart'
           })
         }
-      }
+      },
+
+      buttonClick(e) {
+        console.log(this.goods_info);
+        if (e.content.text === '加入购物车') {
+          const goods = {
+            goods_id: this.goods_info.goods_id,
+            goods_name: this.goods_info.goods_name,
+            goods_price: this.goods_info.goods_price,
+            goods_count: 1,
+            goods_small_logo: this.goods_info.goods_small_logo,
+            goods_state: true,
+          }
+          this.addToCart(goods)
+        }
+        console.log(this.cart);
+      },
     }
   }
 </script>
 
 <style lang="scss">
-  .goods-detail-container{
-   padding-bottom: 50px;
+  .goods-detail-container {
+    padding-bottom: 50px;
   }
-  
+
   swiper {
     height: 750rpx;
 
@@ -161,7 +199,7 @@
       margin: 10px 0;
     }
   }
-  
+
   .goods_nav {
     position: fixed;
     bottom: 0;
